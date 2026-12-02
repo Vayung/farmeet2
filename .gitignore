@@ -32,3 +32,7 @@ Thumbs.db
 *.swp
 *.swo
 .env
+
+
+#node modules
+node_modules/
