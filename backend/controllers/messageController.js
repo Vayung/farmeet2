@@ -92,7 +92,7 @@ exports.sendFriendRequest = async (req, res) => {
         ? { email: identifier.toLowerCase() }
         : { phone: identifier },
     ).select("name email phone");
-    if (!recipientUser) return res.status(404).json({ message: "Connecta user not found" });
+    if (!recipientUser) return res.status(404).json({ message: "Connecter user not found" });
     if (recipientUser._id.equals(req.user.userId)) {
       return res.status(400).json({ message: "Use self-chat to message yourself" });
     }
@@ -405,7 +405,7 @@ exports.uploadAttachment = async (req, res) => {
       .replace(/[^\w.-]/g, "_")
       .slice(-120) || "attachment";
     const uploadOptions = {
-      folder: "connecta/messages",
+      folder: "connecter/messages",
       public_id: `${req.user.userId}_${clientId}_${safeFileName}`,
       overwrite: true,
       resource_type: isImage ? "image" : isVideoOrAudio ? "video" : "raw",
@@ -455,7 +455,7 @@ exports.createConversation = async (req, res) => {
         ? { email: identifier.toLowerCase() }
         : { phone: identifier },
     ).select("name email phone");
-    if (!recipientUser) return res.status(404).json({ message: "Connecta user not found" });
+    if (!recipientUser) return res.status(404).json({ message: "Connecter user not found" });
     if (recipientUser._id.equals(req.user.userId)) {
       const conversation = await ensureConversation(req.user.userId, null, true);
       await conversation.populate("participants", "name email phone");
