@@ -372,9 +372,10 @@ exports.uploadAttachment = async (req, res) => {
       return res.status(400).json({ message: "Message identifier is invalid" });
     }
     const conversation = await Conversation.findOne({
-      _id: conversationId,
+      _id: new mongoose.Types.ObjectId(String(conversationId)),
       participants: req.user.userId,
     });
+
     if (!conversation) return res.status(404).json({ message: "Conversation not found" });
     if (
       !conversation.isSelfChat &&
@@ -814,11 +815,12 @@ exports.sendMessage = async (req, res) => {
         return res.status(400).json({ message: "Reply target is invalid" });
       }
       replyMessage = await Message.findOne({
-        _id: replyTo,
+        _id: new mongoose.Types.ObjectId(String(replyTo)),
         conversation: conversation._id,
         deletedForEveryone: { $ne: true },
         hiddenFor: { $ne: req.user.userId },
       });
+
       if (!replyMessage) {
         return res.status(404).json({ message: "Reply target not found" });
       }
@@ -832,10 +834,11 @@ exports.sendMessage = async (req, res) => {
       replyTo: replyMessage?._id,
     };
     let message;
-    if (clientId) {
+    if (typeof clientId === "string" && clientId) {
+      const safeClientId = String(clientId);
       message = await Message.findOneAndUpdate(
-        { sender: req.user.userId, clientId },
-        { $setOnInsert: messageData },
+        { sender: req.user.userId, clientId: safeClientId },
+        { $setOnInsert: { ...messageData, clientId: safeClientId } },
         { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
       );
     } else {
